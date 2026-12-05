@@ -1,0 +1,20 @@
+{
+  "dataset_name": "Amazon Review Polarity (fancyzhx/amazon_polarity)",
+  "source_url": "https://huggingface.co/datasets/fancyzhx/amazon_polarity",
+  "original_authors": "Julian McAuley & Jure Leskovec (RecSys 2013); Polarity benchmark by Xiang Zhang, Junbo Zhao, Yann LeCun (NIPS 2015)",
+  "license": "Apache License 2.0",
+  "label_definition": {
+    "0": "NEGATIVE (originally 1-star and 2-star Amazon product reviews)",
+    "1": "POSITIVE (originally 4-star and 5-star Amazon product reviews)",
+    "excluded": "3-star reviews are excluded as neutral in the upstream dataset construction"
+  },
+  "sampling_method": "Balanced streaming sample from the HuggingFace train split using shuffle buffer=25,000 (seed=42), collecting 20000 negative and 20000 positive reviews.",
+  "requested_sample_size": 40000,
+  "acquired_rows": 40000,
+  "acquired_class_counts": {
+    "negative_0": 20000,
+    "positive_1": 20000
+  },
+  "acquired_at_utc": "2026-12-05T07:24:21.668085+00:00",
+  "raw_file": "dataset\\raw_amazon_polarity_sample.parquet"
+}

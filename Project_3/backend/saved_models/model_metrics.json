@@ -1,0 +1,391 @@
+{
+  "model_name": "VANTA SENSE Sentiment Classifier",
+  "model_version": "1.0.0",
+  "deployed_model_key": "logistic_regression",
+  "deployed_model_name": "Logistic Regression (TF-IDF)",
+  "selection_rationale": "Logistic Regression selected as the primary deployed model: achieves top-tier or near-best accuracy/F1 with native well-calibrated class probabilities (`predict_proba`), fast inference, and direct linear feature weights for transparent explainability.",
+  "best_benchmark_model": "Calibrated Linear SVC (TF-IDF)",
+  "trained_at_utc": "2026-12-05T07:25:47.083208+00:00",
+  "total_pipeline_duration_seconds": 148.83,
+  "environment": {
+    "python_version": "3.14.6",
+    "scikit_learn_version": "1.9.1"
+  },
+  "dataset": {
+    "dataset_name": "Amazon Review Polarity (fancyzhx/amazon_polarity)",
+    "source_url": "https://huggingface.co/datasets/fancyzhx/amazon_polarity",
+    "original_authors": "Julian McAuley & Jure Leskovec (RecSys 2013); Polarity benchmark by Xiang Zhang, Junbo Zhao, Yann LeCun (NIPS 2015)",
+    "license": "Apache License 2.0",
+    "label_definition": {
+      "0": "NEGATIVE (originally 1-star and 2-star Amazon product reviews)",
+      "1": "POSITIVE (originally 4-star and 5-star Amazon product reviews)",
+      "excluded": "3-star reviews are excluded as neutral in the upstream dataset construction"
+    },
+    "sampling_method": "Balanced streaming sample from the HuggingFace train split using shuffle buffer=25,000 (seed=42), collecting 20000 negative and 20000 positive reviews.",
+    "requested_sample_size": 40000,
+    "acquired_rows": 40000,
+    "acquired_class_counts": {
+      "negative_0": 20000,
+      "positive_1": 20000
+    },
+    "acquired_at_utc": "2026-12-05T07:24:21.668085+00:00",
+    "raw_file": "dataset\\raw_amazon_polarity_sample.parquet"
+  },
+  "preprocessing": {
+    "initial_rows": 40000,
+    "missing_values_detected": {
+      "title": 0,
+      "content": 0,
+      "label": 0
+    },
+    "invalid_label_rows_removed": 0,
+    "empty_raw_rows_removed": 0,
+    "invalid_post_clean_removed": 0,
+    "duplicate_reviews_removed": 1,
+    "class_balance_trim_removed": 1,
+    "final_cleaned_rows": 39998,
+    "final_class_distribution": {
+      "NEGATIVE": 19999,
+      "POSITIVE": 19999,
+      "negative_pct": 50.0,
+      "positive_pct": 50.0
+    },
+    "quality_metrics": {
+      "avg_word_count": 78.21,
+      "median_word_count": 69.0,
+      "min_word_count": 8,
+      "max_word_count": 212,
+      "avg_char_length": 427.05,
+      "reviews_with_preserved_negations": 24869,
+      "preserved_negation_examples": [
+        "aren't",
+        "barely",
+        "can't",
+        "cannot",
+        "couldn't",
+        "didn't",
+        "doesn't",
+        "don't",
+        "hadn't",
+        "hardly"
+      ]
+    },
+    "preprocessing_steps": [
+      "Load raw Amazon Polarity records with Pandas",
+      "Validate binary sentiment labels (0=NEGATIVE, 1=POSITIVE) and drop missing/invalid records",
+      "Combine review title and review content into unified text",
+      "Unescape HTML entities and strip HTML markup tags",
+      "Remove HTTP/HTTPS/WWW URLs and control characters",
+      "Lowercase text and normalize curly quotes while keeping contractions",
+      "Normalize whitespace and drop non-alphabetic noise records",
+      "Remove exact duplicate cleaned reviews",
+      "Verify class balance and preserve negation terms (not, never, no, don't, cannot)"
+    ],
+    "cleaned_demo_sample_path": "dataset\\amazon_polarity_sample_cleaned.csv"
+  },
+  "split": {
+    "train_size": 31998,
+    "test_size": 8000,
+    "train_ratio": 0.8,
+    "test_ratio": 0.2,
+    "stratified": true,
+    "random_state": 42,
+    "train": {
+      "NEGATIVE": 15999,
+      "POSITIVE": 15999
+    },
+    "test": {
+      "NEGATIVE": 4000,
+      "POSITIVE": 4000
+    }
+  },
+  "feature_extraction": {
+    "method": "TF-IDF Vectorization (TfidfVectorizer)",
+    "max_features": 10000,
+    "actual_vocabulary_size": 10000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 3,
+    "max_df": 0.9,
+    "sublinear_tf": true,
+    "lowercase": true,
+    "stop_words_removed": false,
+    "negation_preservation_note": "Stop words are intentionally retained so negation bigrams such as 'not good', 'never worked', and 'no problem' are preserved.",
+    "data_leakage_prevention": "TfidfVectorizer is fitted exclusively inside the pipeline on the 80% training split after stratified train_test_split."
+  },
+  "classifier_config": {
+    "algorithm": "Logistic Regression (TF-IDF)",
+    "hyperparameters": {
+      "C": 1.0,
+      "max_iter": 1000,
+      "solver": "lbfgs",
+      "random_state": 42
+    }
+  },
+  "evaluation": {
+    "accuracy": 0.9079,
+    "precision": 0.9079,
+    "recall": 0.9079,
+    "f1_score": 0.9079,
+    "roc_auc": 0.9676,
+    "positive_class_metrics": {
+      "precision": 0.9106,
+      "recall": 0.9045,
+      "f1_score": 0.9076
+    },
+    "negative_class_metrics": {
+      "precision": 0.9051,
+      "recall": 0.9113,
+      "f1_score": 0.9082
+    },
+    "confusion_matrix": {
+      "labels": [
+        "NEGATIVE",
+        "POSITIVE"
+      ],
+      "matrix": [
+        [
+          3645,
+          355
+        ],
+        [
+          382,
+          3618
+        ]
+      ],
+      "tn": 3645,
+      "fp": 355,
+      "fn": 382,
+      "tp": 3618
+    },
+    "classification_report": {
+      "NEGATIVE": {
+        "precision": 0.9051403029550534,
+        "recall": 0.91125,
+        "f1-score": 0.9081848760433536,
+        "support": 4000.0
+      },
+      "POSITIVE": {
+        "precision": 0.910646866347848,
+        "recall": 0.9045,
+        "f1-score": 0.907563025210084,
+        "support": 4000.0
+      },
+      "accuracy": 0.907875,
+      "macro avg": {
+        "precision": 0.9078935846514506,
+        "recall": 0.907875,
+        "f1-score": 0.9078739506267188,
+        "support": 8000.0
+      },
+      "weighted avg": {
+        "precision": 0.9078935846514508,
+        "recall": 0.907875,
+        "f1-score": 0.9078739506267188,
+        "support": 8000.0
+      }
+    },
+    "fit_time_seconds": 25.259,
+    "eval_time_seconds": 3.976
+  },
+  "model_comparison": [
+    {
+      "model_key": "logistic_regression",
+      "display_name": "Logistic Regression (TF-IDF)",
+      "accuracy": 0.9079,
+      "precision": 0.9079,
+      "recall": 0.9079,
+      "f1_score": 0.9079,
+      "roc_auc": 0.9676,
+      "fit_time_seconds": 25.259,
+      "supports_predict_proba": true,
+      "is_deployed": true
+    },
+    {
+      "model_key": "multinomial_nb",
+      "display_name": "Multinomial Naive Bayes (TF-IDF)",
+      "accuracy": 0.8849,
+      "precision": 0.8849,
+      "recall": 0.8849,
+      "f1_score": 0.8849,
+      "roc_auc": 0.9526,
+      "fit_time_seconds": 12.304,
+      "supports_predict_proba": true,
+      "is_deployed": false
+    },
+    {
+      "model_key": "calibrated_linear_svc",
+      "display_name": "Calibrated Linear SVC (TF-IDF)",
+      "accuracy": 0.9107,
+      "precision": 0.9108,
+      "recall": 0.9107,
+      "f1_score": 0.9107,
+      "roc_auc": 0.9686,
+      "fit_time_seconds": 13.398,
+      "supports_predict_proba": true,
+      "is_deployed": false
+    }
+  ],
+  "top_features": {
+    "positive": [
+      {
+        "term": "great",
+        "weight": 10.9538
+      },
+      {
+        "term": "excellent",
+        "weight": 7.4128
+      },
+      {
+        "term": "perfect",
+        "weight": 6.5385
+      },
+      {
+        "term": "good",
+        "weight": 5.7576
+      },
+      {
+        "term": "best",
+        "weight": 5.6762
+      },
+      {
+        "term": "love",
+        "weight": 5.4138
+      },
+      {
+        "term": "awesome",
+        "weight": 4.8759
+      },
+      {
+        "term": "amazing",
+        "weight": 4.3687
+      },
+      {
+        "term": "wonderful",
+        "weight": 4.2994
+      },
+      {
+        "term": "fun",
+        "weight": 3.7512
+      },
+      {
+        "term": "easy",
+        "weight": 3.7248
+      },
+      {
+        "term": "fantastic",
+        "weight": 3.6251
+      },
+      {
+        "term": "well",
+        "weight": 3.5959
+      },
+      {
+        "term": "the best",
+        "weight": 3.558
+      },
+      {
+        "term": "works",
+        "weight": 3.4247
+      },
+      {
+        "term": "nice",
+        "weight": 3.3584
+      },
+      {
+        "term": "loves",
+        "weight": 3.2654
+      },
+      {
+        "term": "love this",
+        "weight": 3.2612
+      }
+    ],
+    "negative": [
+      {
+        "term": "not",
+        "weight": -9.8785
+      },
+      {
+        "term": "boring",
+        "weight": -6.835
+      },
+      {
+        "term": "poor",
+        "weight": -6.5648
+      },
+      {
+        "term": "worst",
+        "weight": -6.4981
+      },
+      {
+        "term": "disappointing",
+        "weight": -5.8879
+      },
+      {
+        "term": "terrible",
+        "weight": -5.8669
+      },
+      {
+        "term": "disappointed",
+        "weight": -5.8078
+      },
+      {
+        "term": "waste",
+        "weight": -5.587
+      },
+      {
+        "term": "disappointment",
+        "weight": -5.1764
+      },
+      {
+        "term": "horrible",
+        "weight": -5.0905
+      },
+      {
+        "term": "not worth",
+        "weight": -4.9702
+      },
+      {
+        "term": "awful",
+        "weight": -4.9495
+      },
+      {
+        "term": "bad",
+        "weight": -4.8451
+      },
+      {
+        "term": "the worst",
+        "weight": -4.3626
+      },
+      {
+        "term": "money",
+        "weight": -4.2247
+      },
+      {
+        "term": "unfortunately",
+        "weight": -4.0736
+      },
+      {
+        "term": "useless",
+        "weight": -3.8873
+      },
+      {
+        "term": "don't",
+        "weight": -3.885
+      }
+    ]
+  },
+  "artifacts": {
+    "model_path": "backend\\saved_models\\sentiment_model.joblib",
+    "model_size_mb": 0.183,
+    "metrics_path": "backend\\saved_models\\model_metrics.json",
+    "plots": [
+      "reports/confusion_matrix.png",
+      "reports/class_distribution.png",
+      "reports/model_comparison.png"
+    ]
+  }
+}
